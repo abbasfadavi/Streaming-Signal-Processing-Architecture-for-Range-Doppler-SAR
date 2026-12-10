@@ -1,5 +1,7 @@
 clc; clear;
-[rawData,H_ref,H_az1,H_az2] = init_param;
+rng(0)
+[rawData,H_ref,H_az1,H_az2,np,ns] = init_param;
+[np ns]
 %% classic
 %% fft
 x1 = zeros(size(rawData));
@@ -52,7 +54,7 @@ end
 %% fft 
 xx4 = zeros(size(xx3));
 for i = 1:size(rawData,1)
-    [xx4(i,:),w1,w2,w3,w4,w5,w6,w7,w8,w9] = stream_fft(xx3(i,:));
+    [xx4(i,:),w1,w2,w3,w4,w5,w6,w7] = stream_fft(xx3(i,:));
 end
 %% mul
 xx5 = zeros(size(xx4));
@@ -62,12 +64,20 @@ end
 %% fft
 xx6 = zeros(size(xx5));
 for i = 1:size(xx5,1)
-    [xx6(i,:),ww1,ww2,ww3,ww4,ww5,ww6,ww7,ww8,ww9] = stream_fft_dit(xx5(i,:));
+    [xx6(i,:),ww1,ww2,ww3,ww4,ww5,ww6,ww7] = stream_fft_dit(xx5(i,:));
 end
 %%
 xx7 = abs(xx6);
+xx7 = (bitrevorder(xx7'))';
 %%
 subplot(2,1,1)
 mesh(x7)
 subplot(2,1,2)
-mesh(xx7/512)
+mesh(xx7/np)
+%%
+xx7 = flip(abs(xx6)/512,2);
+x7  = x7 (:,2:end-9);
+xx7 = xx7(:,1:end-10);
+%%
+d = 100*abs((x7 - xx7)./x7);
+err = mean2(d)
